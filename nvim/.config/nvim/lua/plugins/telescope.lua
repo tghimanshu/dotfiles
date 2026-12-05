@@ -72,11 +72,11 @@ return { -- Fuzzy Finder (files, lsp, etc)
       },
       pickers = {
         find_files = {
-          file_ignore_patterns = { 'node_modules', '%.git', '%.venv' },
+          file_ignore_patterns = { 'node_modules/', '%.git/', '%.venv/' }, -- trailing / so .gitignore/.github aren't hidden
           hidden = true,
         },
         live_grep = {
-          file_ignore_patterns = { 'node_modules', '%.git', '%.venv' },
+          file_ignore_patterns = { 'node_modules/', '%.git/', '%.venv/' }, -- trailing / so .gitignore/.github aren't hidden
           additional_args = function(_)
             return { '--hidden' }
           end,

@@ -24,8 +24,7 @@ vim.o.inccommand = 'split' -- Preview substitutions live, as you type!
 vim.o.confirm = true -- asks to save on :q
 vim.o.showmode = false -- We don't need to see things like -- INSERT -- anymore (default: true)
 vim.opt.termguicolors = true -- Set termguicolors to enable highlight groups (default: false)
--- TODO: What does this do?
-vim.o.whichwrap = 'bs<>[]hl' -- Which "horizontal" keys are allowed to travel to prev/next line (default: 'b,s')
+vim.o.whichwrap = 'bs<>[]hl' -- Let h/l, arrows and backspace wrap to the previous/next line (default: 'b,s')
 vim.o.numberwidth = 4 -- Set number column width to 2 {default 4} (default: 4)
 vim.o.swapfile = false -- Creates a swapfile (default: true)
 vim.o.smartindent = true -- Make indenting smarter again (default: false)
@@ -39,7 +38,7 @@ vim.o.breakindent = true -- Enable break indent (default: false)
 vim.o.updatetime = 250 -- Decrease update time (default: 4000)
 vim.o.timeoutlen = 300 -- Time to wait for a mapped sequence to complete (in milliseconds) (default: 1000)
 vim.o.backup = false -- Creates a backup file (default: false)
-vim.o.writebackup = false -- If a file is being edited by another program (or was written to file while editing with another program), it is not allowed to be edited (default: true)
+vim.o.writebackup = false -- Don't keep a temporary backup while writing a file (default: true)
 vim.o.undofile = true -- Save undo history (default: false)
 vim.o.list = true -- Sets how neovim will display certain whitespace characters in the editor.
 vim.opt.listchars = {
@@ -49,7 +48,7 @@ vim.opt.listchars = {
 } --  vim.opt is very similar to `vim.o` but offers an interface for conveniently interacting with tables.
 vim.o.completeopt = 'menu,menuone,noinsert' -- Set completeopt to have a better completion experience (default: 'menu,preview')
 vim.opt.shortmess:append 'c' -- Don't give |ins-completion-menu| messages (default: does not include 'c')
-vim.opt.iskeyword:append '-' -- Hyphenated words recognized by searches (default: does not include '-')
+-- iskeyword+=- is set only for markdown (after/ftplugin/markdown.lua); in code it made `foo-bar` / `a-b` one word
 vim.opt.formatoptions:remove { 'c', 'r', 'o' } -- Don't insert the current comment leader automatically for auto-wrapping comments using 'textwidth', hitting <Enter> in insert mode, or hitting 'o' or 'O' in normal mode. (default: 'croql')
 vim.opt.runtimepath:remove '/usr/share/vim/vimfiles' -- Separate Vim plugins from Neovim in case Vim still in use (default: includes this path if Vim is installed)
 vim.opt.colorcolumn = '80' -- Add an indicator after 80 lines

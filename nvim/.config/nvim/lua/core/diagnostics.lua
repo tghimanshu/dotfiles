@@ -18,7 +18,7 @@ vim.diagnostic.config {
     end,
   },
   underline = false,
-  update_in_insert = true,
+  update_in_insert = false, -- don't flash errors on half-typed code
   float = {
     source = 'if_many',
     border = border,

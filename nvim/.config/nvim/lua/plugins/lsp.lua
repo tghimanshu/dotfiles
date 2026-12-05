@@ -1,12 +1,4 @@
 -- lsp.lua — Language Server Protocol configuration
--- Changes from original:
---   • Removed 'copilot' from the servers table (Copilot is NOT an LSP server;
---     it's managed by copilot.vim / copilot.lua plugins instead)
---   • Added 'basedpyright' as a better Python LSP alternative to pylsp
---     (faster, type-aware, works great with ruff for linting/formatting)
---   • Added 'marksman' for markdown LSP (links, completions inside notes vault)
---   • Added 'bashls' for shell scripts
---   • Inlay hints enabled by default (toggle with <leader>th)
 return {
   {
     -- Lua LSP completions for Neovim API
@@ -32,7 +24,7 @@ return {
           },
         },
       },
-      'hrsh7th/cmp-nvim-lsp',
+      'saghen/blink.cmp',
     },
     config = function()
       -- ── LspAttach: buffer-local keymaps ──────────────────────────────
@@ -88,11 +80,7 @@ return {
               vim.lsp.buf.hover(lsp_float_opts)
             end, 'Hover documentation')
           end
-          if supports 'textDocument/signatureHelp' then
-            map('<C-k>', function()
-              vim.lsp.buf.signature_help(lsp_float_opts)
-            end, 'Signature help', 'i')
-          end
+          -- Signature help: handled by blink.cmp (auto-shows; <C-k> toggles)
 
           -- Reference highlighting on cursor hold
           if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
@@ -125,16 +113,15 @@ return {
         end,
       })
 
-      -- ── Capabilities (extended with cmp) ─────────────────────────────
-      local capabilities = vim.lsp.protocol.make_client_capabilities()
-      capabilities = vim.tbl_deep_extend('force', capabilities, require('cmp_nvim_lsp').default_capabilities())
+      -- ── Capabilities (extended with blink.cmp) ───────────────────────
+      local capabilities = require('blink.cmp').get_lsp_capabilities()
 
       -- ── Server definitions ───────────────────────────────────────────
-      -- NOTE: 'copilot' removed — not an LSP, handled by copilot.vim/copilot.lua
       local servers = {
         -- Web
         angularls = {},
         ts_ls = {},
+        eslint = {}, -- ESLint as an LSP (replaces eslint_d via none-ls); code actions fix issues
         html = { filetypes = { 'html', 'twig', 'hbs' } },
         cssls = {},
         tailwindcss = {},
@@ -163,7 +150,6 @@ return {
             '--clang-tidy',
             '--completion-style=detailed',
             '--header-insertion=iwyu',
-            '--suggest-missing-includes',
           },
         },
 
@@ -173,7 +159,7 @@ return {
         rust_analyzer = {
           settings = {
             ['rust-analyzer'] = {
-              checkOnSave = { command = 'clippy' },
+              check = { command = 'clippy' },
               inlayHints = { enable = true },
             },
           },
@@ -201,6 +187,16 @@ return {
 
         -- Markdown / Notes
         marksman = {}, -- markdown LSP — great for the notes vault
+        -- Grammar/spelling checker (replaces vim-grammarous). Prose only — by default
+        -- harper also lints comments in every code file, which gets noisy.
+        harper_ls = {
+          filetypes = { 'markdown', 'text', 'gitcommit' },
+          settings = {
+            ['harper-ls'] = {
+              linters = { SentenceCapitalization = false, SpellCheck = true },
+            },
+          },
+        },
 
         -- Lua
         lua_ls = {
@@ -208,15 +204,11 @@ return {
             Lua = {
               completion = { callSnippet = 'Replace' },
               runtime = { version = 'LuaJIT' },
-              workspace = {
-                checkThirdParty = false,
-                library = vim.api.nvim_get_runtime_file('', true),
-              },
-              diagnostics = {
-                globals = { 'vim' },
-                disable = { 'missing-fields' },
-              },
-              format = { enable = false }, -- use stylua via none-ls instead
+              -- Neovim runtime/plugin types come from lazydev.nvim (above); don't load
+              -- the whole runtimepath into lua_ls here — it's slow and duplicates lazydev.
+              workspace = { checkThirdParty = false },
+              diagnostics = { disable = { 'missing-fields' } },
+              format = { enable = false }, -- stylua via conform.nvim instead
             },
           },
         },
@@ -237,7 +229,12 @@ return {
           'ruff', -- Python linter/formatter
           'shfmt', -- Shell formatter
           'clang-format', -- C/C++ formatter
+          'checkmake', -- Makefile linter (nvim-lint)
+          'hadolint', -- Dockerfile linter (nvim-lint)
         },
+        -- Don't require mason-nvim-dap at startup: its adapter configs cost ~450ms.
+        -- Debug adapters are installed by mason-nvim-dap itself (plugins/debugger.lua).
+        integrations = { ['mason-nvim-dap'] = false },
       }
 
       -- ── Register & enable each server ───────────────────────────────

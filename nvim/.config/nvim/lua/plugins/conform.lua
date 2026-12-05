@@ -2,7 +2,7 @@
 --
 -- Design:
 --   • conform handles ALL formatting via format-on-save and <leader>f
---   • none-ls is kept only for diagnostics/linting (checkmake, eslint_d, hadolint)
+--   • linting lives in nvim-lint (lint.lua) and the eslint LSP
 --   • lsp_format = 'fallback' means: if no conform formatter is configured for the
 --     filetype, fall back to the LSP's built-in formatter (e.g. rust-analyzer, gopls)
 --
@@ -24,16 +24,10 @@ return {
   opts = {
     notify_on_error = true,
 
-    -- Format on save. Timeout is generous (1s) to handle slow formatters.
-    -- C/C++ is excluded because clang-format opinions vary wildly per project;
-    -- use <leader>f manually when needed.
-    format_on_save = function(bufnr)
-      -- local disable = { c = true, cpp = true }
-      -- if disable[vim.bo[bufnr].filetype] then
-      --   return nil
-      -- end
-      return { timeout_ms = 1000, lsp_format = 'fallback' }
-    end,
+    -- Format on save for every filetype (including C/C++).
+    -- Timeout is generous (1s) to handle slow formatters.
+    -- Skip once with <leader>wn (save without autocmds).
+    format_on_save = { timeout_ms = 1000, lsp_format = 'fallback' },
 
     formatters_by_ft = {
       -- Lua
@@ -64,7 +58,7 @@ return {
       terraform = { 'terraform_fmt' },
       ['terraform-vars'] = { 'terraform_fmt' },
 
-      -- C/C++ — manual only (excluded from format_on_save above)
+      -- C/C++
       c = { 'clang_format' },
       cpp = { 'clang_format' },
     },

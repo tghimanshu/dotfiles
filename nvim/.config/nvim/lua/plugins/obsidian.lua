@@ -1,3 +1,27 @@
+local vault = '~/personal/notes'
+
+local function slugify(title)
+  return (title:gsub('%s+', '-'):gsub('[^A-Za-z0-9-]', ''):lower())
+end
+
+--- Keymap callback: prompt for a title, open <vault>/<folder>/<slug>.md and,
+--- if the note is new, insert the given Obsidian template.
+local function new_note(folder, template, label)
+  return function()
+    vim.ui.input({ prompt = label .. ' title: ' }, function(title)
+      if not title or title == '' then
+        return
+      end
+      local path = vim.fn.expand(vault .. '/' .. folder .. '/') .. slugify(title) .. '.md'
+      local exists = vim.fn.filereadable(path) == 1
+      vim.cmd.edit(vim.fn.fnameescape(path))
+      if not exists then
+        vim.cmd('Obsidian template ' .. template)
+      end
+    end)
+  end
+end
+
 return {
   {
     'obsidian-nvim/obsidian.nvim',
@@ -53,8 +77,7 @@ return {
       note_id_func = function(title)
         local ts = tostring(os.time())
         if title and title ~= '' then
-          local slug = title:gsub('%s+', '-'):gsub('[^A-Za-z0-9-]', ''):lower()
-          return ts .. '-' .. slug
+          return ts .. '-' .. slugify(title)
         end
         return ts
       end,
@@ -119,60 +142,9 @@ return {
         end,
         desc = 'Notes: Resources',
       },
-      {
-        '<leader>nP',
-        function()
-          vim.ui.input({ prompt = 'Project title: ' }, function(title)
-            if not title or title == '' then
-              return
-            end
-            local slug = title:gsub('%s+', '-'):gsub('[^A-Za-z0-9-]', ''):lower()
-            local path = vim.fn.expand '~/personal/notes/01-projects/' .. slug .. '.md'
-            local exists = vim.fn.filereadable(path) == 1
-            vim.cmd('edit ' .. path)
-            if not exists then
-              vim.cmd 'Obsidian template project'
-            end
-          end)
-        end,
-        desc = 'Notes: New project',
-      },
-      {
-        '<leader>nA',
-        function()
-          vim.ui.input({ prompt = 'Area title: ' }, function(title)
-            if not title or title == '' then
-              return
-            end
-            local slug = title:gsub('%s+', '-'):gsub('[^A-Za-z0-9-]', ''):lower()
-            local path = vim.fn.expand '~/personal/notes/02-areas/' .. slug .. '.md'
-            local exists = vim.fn.filereadable(path) == 1
-            vim.cmd('edit ' .. path)
-            if not exists then
-              vim.cmd 'Obsidian template area'
-            end
-          end)
-        end,
-        desc = 'Notes: New area',
-      },
-      {
-        '<leader>nR',
-        function()
-          vim.ui.input({ prompt = 'Resource title: ' }, function(title)
-            if not title or title == '' then
-              return
-            end
-            local slug = title:gsub('%s+', '-'):gsub('[^A-Za-z0-9-]', ''):lower()
-            local path = vim.fn.expand '~/personal/notes/03-resources/' .. slug .. '.md'
-            local exists = vim.fn.filereadable(path) == 1
-            vim.cmd('edit ' .. path)
-            if not exists then
-              vim.cmd 'Obsidian template resource'
-            end
-          end)
-        end,
-        desc = 'Notes: New resource',
-      },
+      { '<leader>nP', new_note('01-projects', 'project', 'Project'), desc = 'Notes: New project' },
+      { '<leader>nA', new_note('02-areas', 'area', 'Area'), desc = 'Notes: New area' },
+      { '<leader>nR', new_note('03-resources', 'resource', 'Resource'), desc = 'Notes: New resource' },
     },
   },
 }

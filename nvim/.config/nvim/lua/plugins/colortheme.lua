@@ -5,28 +5,24 @@ return {
     name = 'moonfly',
     lazy = false,
     priority = 1000,
-    config = function()
-      -- Toggle background transparency
-      local bg_transparent = true
-
-      local toggle_transparency = function()
-        bg_transparent = not bg_transparent
-        vim.g.moonflytransparent = bg_transparent
-        vim.cmd [[colorscheme moonfly]]
-      end
-
-      vim.keymap.set('n', '<leader>bg', toggle_transparency, { noremap = true, silent = true })
-
-      vim.cmd.colorscheme 'moonfly'
-    end,
     init = function()
       vim.g.moonflyVirtualTextColor = true
+      vim.g.moonflyTransparent = true -- start transparent
+    end,
+    config = function()
+      -- Toggle background transparency (note: moonfly's option is `moonflyTransparent`, capital T)
+      vim.keymap.set('n', '<leader>tb', function()
+        vim.g.moonflyTransparent = not vim.g.moonflyTransparent
+        vim.cmd.colorscheme 'moonfly'
+      end, { noremap = true, silent = true, desc = '[T]oggle [B]ackground transparency' })
+
+      vim.cmd.colorscheme 'moonfly'
     end,
   },
   {
     'catppuccin/nvim',
     name = 'catppuccin',
-    priority = 1000,
+    lazy = true, -- not active; lazy.nvim still loads it on `:colorscheme catppuccin`
     -- config = function()
     --   vim.cmd.colorscheme = 'catppuccin'
     -- end,

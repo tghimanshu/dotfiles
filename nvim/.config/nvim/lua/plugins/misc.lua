@@ -1,9 +1,4 @@
 -- misc.lua — Small quality-of-life plugins
--- Changes from original:
---   • Removed duplicate scrollEOF entry
---   • flash.nvim enabled (was commented out) with safe 's' key — doesn't break surround
---   • Added yazi.nvim for blazing fast file navigation inside Neovim
---   • Kept everything else intact
 return {
 
   -- ── Scroll past EOF (single entry, was duplicated) ──────────────────
@@ -19,12 +14,13 @@ return {
     opts = {},
     cmd = 'Trouble',
     keys = {
-      { '<leader>xx', '<cmd>Trouble diagnostics toggle<cr>', desc = 'Diagnostics (Trouble)' },
-      { '<leader>xX', '<cmd>Trouble diagnostics toggle filter.buf=0<cr>', desc = 'Buffer Diagnostics (Trouble)' },
+      -- Under <leader>t (toggle) because <leader>x alone closes the buffer
+      { '<leader>tt', '<cmd>Trouble diagnostics toggle<cr>', desc = 'Diagnostics (Trouble)' },
+      { '<leader>tT', '<cmd>Trouble diagnostics toggle filter.buf=0<cr>', desc = 'Buffer Diagnostics (Trouble)' },
       { '<leader>cs', '<cmd>Trouble symbols toggle focus=false<cr>', desc = 'Symbols (Trouble)' },
       { '<leader>cl', '<cmd>Trouble lsp toggle focus=false win.position=right<cr>', desc = 'LSP Refs/Defs (Trouble)' },
-      { '<leader>xL', '<cmd>Trouble loclist toggle<cr>', desc = 'Location List (Trouble)' },
-      { '<leader>xQ', '<cmd>Trouble qflist toggle<cr>', desc = 'Quickfix List (Trouble)' },
+      { '<leader>tL', '<cmd>Trouble loclist toggle<cr>', desc = 'Location List (Trouble)' },
+      { '<leader>tQ', '<cmd>Trouble qflist toggle<cr>', desc = 'Quickfix List (Trouble)' },
     },
   },
 
@@ -87,16 +83,13 @@ return {
         },
       },
       spec = {
-        { '<leader>a', group = '[A]vante AI' },
         { '<leader>c', group = '[C]ode / Symbols' },
         { '<leader>d', group = '[D]iagnostics / Debug' },
         { '<leader>g', group = '[G]it' },
-        { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
         { '<leader>n', group = '[N]otes / Vault' },
-        { '<leader>nD', group = '[D]SA / LeetCode notes' },
         { '<leader>s', group = '[S]earch' },
-        { '<leader>t', group = '[T]oggle / Tabs' },
-        { '<leader>x', group = 'Trouble / Close' },
+        { '<leader>t', group = '[T]oggle / Tabs / Trouble' },
+        { '<leader>w', group = '[W]rite / [W]indow / [W]orkspace' },
       },
     },
   },
@@ -107,16 +100,42 @@ return {
     event = 'InsertEnter',
     config = true,
   },
+  -- Auto close/rename HTML/JSX tags (needs setup to do anything)
   {
     'windwp/nvim-ts-autotag',
+    event = { 'BufReadPre', 'BufNewFile' },
+    opts = {},
   },
+
+  -- ── Code outline ─────────────────────────────────────────────────────
   {
     'stevearc/aerial.nvim',
+    dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' },
+    cmd = { 'AerialToggle', 'AerialNavToggle' },
+    keys = {
+      { '<leader>co', '<cmd>AerialToggle!<CR>', desc = '[C]ode [O]utline (Aerial)' },
+    },
+    opts = {},
   },
+
+  -- ── Sticky context: current function/class pinned at the top ────────
   {
-    'kevinhwang91/nvim-ufo',
-    dependencies = {
-      'kevinhwang91/promise-async',
+    'nvim-treesitter/nvim-treesitter-context',
+    event = { 'BufReadPost', 'BufNewFile' },
+    opts = {
+      max_lines = 3, -- never take more than 3 lines
+      multiline_threshold = 1, -- show only the first line of multi-line signatures
+      trim_scope = 'outer',
+    },
+    keys = {
+      {
+        '[x',
+        function()
+          require('treesitter-context').go_to_context(vim.v.count1)
+        end,
+        desc = 'Jump to conte(x)t (enclosing function/class)',
+      },
+      { '<leader>tc', '<cmd>TSContext toggle<cr>', desc = '[T]oggle sticky [C]ontext' },
     },
   },
 
@@ -130,10 +149,11 @@ return {
 
   -- ── Color highlighter  (#hex, rgb() etc.) ────────────────────────────
   {
-    'norcalli/nvim-colorizer.lua',
-    config = function()
-      require('colorizer').setup()
-    end,
+    -- maintained fork of norcalli/nvim-colorizer.lua (the original used deprecated
+    -- vim.tbl_flatten and printed a warning)
+    'catgoose/nvim-colorizer.lua',
+    event = { 'BufReadPre', 'BufNewFile' },
+    opts = {},
   },
 
   -- ── mini.nvim: text objects + surround ───────────────────────────────
@@ -148,6 +168,7 @@ return {
   -- ── LeetCode inside Neovim ───────────────────────────────────────────
   {
     'kawre/leetcode.nvim',
+    cmd = 'Leet',
     build = ':TSUpdate',
     dependencies = {
       'nvim-lua/plenary.nvim',
@@ -191,33 +212,24 @@ return {
     },
   },
 
-  -- ── Yazi — terminal file manager inside Neovim ───────────────────────
-  -- Requires `yazi` installed on your system: `yay -S yazi` on Arch/Omarchy
+  -- ── Yazi — THE file explorer (replaced neo-tree) ─────────────────────
+  -- Floating Miller-columns file manager with live previews (incl. images).
+  -- Requires `yazi` installed on your system (brew install yazi / yay -S yazi)
   {
     'mikavilpas/yazi.nvim',
-    event = 'VeryLazy',
-    dependencies = { 'folke/snacks.nvim' },
+    event = 'VeryLazy', -- needed so `nvim <dir>` opens yazi
+    dependencies = { 'folke/snacks.nvim', 'nvim-lua/plenary.nvim' },
     keys = {
-      {
-        '<leader>Y',
-        mode = { 'n', 'v' },
-        function()
-          require('yazi').yazi()
-        end,
-        desc = 'Yazi: Open file manager (cwd)',
-      },
-      {
-        '<leader>fy',
-        function()
-          require('yazi').yazi(nil, vim.fn.getcwd())
-        end,
-        desc = 'Yazi: Open in working directory',
-      },
+      { '<leader>e', mode = { 'n', 'v' }, '<cmd>Yazi<cr>', desc = 'Explorer: yazi at current file' },
+      { '<leader>E', '<cmd>Yazi cwd<cr>', desc = 'Explorer: yazi at working dir' },
+      { [[\]], '<cmd>Yazi toggle<cr>', desc = 'Explorer: resume last yazi session' },
     },
     ---@type YaziConfig
     opts = {
-      -- Opens yazi instead of netrw when opening a directory
-      open_for_directories = false,
+      -- `nvim .` / `:e some/dir` opens yazi (netrw is disabled in options.lua)
+      open_for_directories = true,
+      floating_window_scaling_factor = 0.85,
+      yazi_floating_window_border = 'rounded',
       keymaps = {
         show_help = '<f1>',
         open_file_in_vertical_split = '<c-v>',
@@ -234,7 +246,7 @@ return {
   },
   {
     'nvim-flutter/flutter-tools.nvim',
-    lazy = false,
+    ft = 'dart',
     dependencies = {
       'nvim-lua/plenary.nvim',
       'stevearc/dressing.nvim', -- optional for vim.ui.select
@@ -242,25 +254,13 @@ return {
     config = true,
   },
   {
-    'preservim/nerdcommenter',
-    cmd = 'NERDCommenterToggle', -- loads plugin when command is called
-    keys = {
-      { '<leader>c', mode = { 'n', 'x' } }, -- loads plugin on first comment shortcut use
-    },
-    init = function()
-      -- Disable default mappings so lazy.nvim doesn't create them prematurely
-      vim.g.NERDCreateDefaultMappings = 0
-      vim.g.NERDSpaceDelims = 1
-    end,
-  },
-  {
     'mbbill/undotree',
-  },
-  {
-    'kdheepak/lazygit.nvim',
+    cmd = 'UndotreeToggle',
+    keys = { { '<leader>u', '<cmd>UndotreeToggle<CR>', desc = '[U]ndo tree' } },
   },
   {
     'mattkubej/jest.nvim',
+    cmd = { 'Jest', 'JestFile', 'JestSingle', 'JestCoverage' },
   },
   {
     'Equilibris/nx.nvim',
@@ -279,5 +279,4 @@ return {
       { '<leader>nx', '<cmd>Telescope nx actions<CR>', desc = 'nx actions' },
     },
   },
-  { 'folke/noice.nvim', dependencies = { 'MunifTanjim/nui.nvim' } },
 }

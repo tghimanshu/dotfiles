@@ -13,7 +13,6 @@
 require 'core.options'
 require 'core.keymaps'
 require 'core.diagnostics'
-require 'core.snippets'
 
 vim.g.have_nerd_font = true -- Set to true if you have a Nerd Font installed and selected in the terminal
 
@@ -48,25 +47,21 @@ rtp:prepend(lazypath)
 require('lazy').setup({
 
   -- Installing Plugins from files
-  require 'plugins.alpha',
   require 'plugins.autocompletion',
   require 'plugins.bufferline',
   require 'plugins.colortheme',
-  require 'plugins.comment',
   require 'plugins.conform',
   require 'plugins.copilot',
   require 'plugins.debugger',
   require 'plugins.gitsigns',
   require 'plugins.harpoon',
-  require 'plugins.indent-blankline',
   require 'plugins.lsp',
   require 'plugins.lualine',
   require 'plugins.misc',
   require 'plugins.markdown',
-  require 'plugins.neotree',
-  require 'plugins.noice',
-  require 'plugins.none-ls',
+  require 'plugins.lint',
   require 'plugins.obsidian',
+  require 'plugins.snacks',
   require 'plugins.telescope',
   require 'plugins.treesitter',
 
@@ -95,5 +90,3 @@ require('lazy').setup({
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
---
--- Used `:TSInstall lua` to ensure that the lua error is resolved

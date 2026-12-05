@@ -1,3 +1,6 @@
+-- NOTE: not loaded (everything below is commented out). To enable, uncomment and
+-- require it AFTER lazy.setup() in init.lua so LuaSnip is available.
+
 -- -- Custom LuaSnip snippet definitions
 -- -- Snippets are available in insert mode; expand with <Tab> or <C-l>
 --

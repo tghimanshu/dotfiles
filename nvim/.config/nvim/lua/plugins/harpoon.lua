@@ -5,27 +5,23 @@ return {
     dependencies = { 'nvim-lua/plenary.nvim' },
     config = function()
       local harpoon = require 'harpoon'
-
       harpoon:setup {}
+
       vim.keymap.set('n', '<leader>a', function()
         harpoon:list():add()
-      end)
+      end, { desc = 'Harpoon: (a)dd file' })
       vim.keymap.set('n', '<C-e>', function()
         harpoon.ui:toggle_quick_menu(harpoon:list())
-      end)
+      end, { desc = 'Harpoon: menu' })
 
-      vim.keymap.set('n', '<C-q>', function()
-        harpoon:list():select(1)
-      end)
-      vim.keymap.set('n', '<C-r>', function()
-        harpoon:list():select(2)
-      end)
-      vim.keymap.set('n', '<C-a>', function()
-        harpoon:list():select(3)
-      end)
-      vim.keymap.set('n', '<C-s>', function()
-        harpoon:list():select(4)
-      end)
+      -- <leader>1..4 jump to harpoon slots.
+      -- (Previously <C-q>/<C-r>/<C-a>/<C-s>, which clobbered quit, REDO,
+      -- increment and save.)
+      for i = 1, 4 do
+        vim.keymap.set('n', '<leader>' .. i, function()
+          harpoon:list():select(i)
+        end, { desc = 'Harpoon: file ' .. i })
+      end
     end,
   },
 }

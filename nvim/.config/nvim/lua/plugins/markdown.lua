@@ -25,15 +25,6 @@ return {
   --     vim.g.vim_markdown_override_syntax = 1
   --   end,
   -- },
-  {
-    'vim-pandoc/vim-pandoc-syntax',
-    ft = { 'markdown', 'pandoc' },
-    init = function()
-      vim.g['pandoc#syntax#conceal#use'] = 0
-      vim.g['pandoc#syntax#codeblocks#embeds#langs#prefix'] = '```'
-      vim.g['pandoc#syntax#codeblocks#embeds#langs#suffix'] = '```'
-    end,
-  },
   { 'godlygeek/tabular', cmd = { 'Tabularize' } },
   {
     'iamcco/markdown-preview.nvim',
@@ -43,10 +34,7 @@ return {
       vim.g.mkdp_filetypes = { 'markdown' }
     end,
   },
-  {
-    'rhysd/vim-grammarous',
-    ft = { 'markdown' },
-  },
+  -- grammar checking: harper_ls (lsp.lua) replaced vim-grammarous
   {
     'OXY2DEV/markview.nvim',
     ft = 'markdown',
