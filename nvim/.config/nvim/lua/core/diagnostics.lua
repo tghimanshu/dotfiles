@@ -27,9 +27,9 @@ vim.diagnostic.config {
   },
   signs = {
     text = {
-      [vim.diagnostic.severity.ERROR] = ' ',
-      [vim.diagnostic.severity.WARN] = ' ',
-      [vim.diagnostic.severity.INFO] = ' ',
+      [vim.diagnostic.severity.ERROR] = '\u{f057} ', -- x-circle
+      [vim.diagnostic.severity.WARN] = '\u{f071} ', -- warning triangle
+      [vim.diagnostic.severity.INFO] = '\u{f05a} ', -- info circle
       [vim.diagnostic.severity.HINT] = '󰌵 ',
     },
   },

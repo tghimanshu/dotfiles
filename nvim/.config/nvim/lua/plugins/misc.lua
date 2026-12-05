@@ -212,17 +212,16 @@ return {
     },
   },
 
-  -- ── Yazi — THE file explorer (replaced neo-tree) ─────────────────────
-  -- Floating Miller-columns file manager with live previews (incl. images).
+  -- ── Yazi — floating file manager (neo-tree is the sidebar on <leader>e) ─
+  -- Miller-columns file manager with live previews (incl. images).
   -- Requires `yazi` installed on your system (brew install yazi / yay -S yazi)
   {
     'mikavilpas/yazi.nvim',
     event = 'VeryLazy', -- needed so `nvim <dir>` opens yazi
     dependencies = { 'folke/snacks.nvim', 'nvim-lua/plenary.nvim' },
     keys = {
-      { '<leader>e', mode = { 'n', 'v' }, '<cmd>Yazi<cr>', desc = 'Explorer: yazi at current file' },
-      { '<leader>E', '<cmd>Yazi cwd<cr>', desc = 'Explorer: yazi at working dir' },
-      { [[\]], '<cmd>Yazi toggle<cr>', desc = 'Explorer: resume last yazi session' },
+      { '<leader>E', mode = { 'n', 'v' }, '<cmd>Yazi<cr>', desc = 'Yazi at current file' },
+      { '<leader>Y', '<cmd>Yazi cwd<cr>', desc = 'Yazi at working dir' },
     },
     ---@type YaziConfig
     opts = {

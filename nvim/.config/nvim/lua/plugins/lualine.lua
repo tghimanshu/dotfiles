@@ -47,7 +47,7 @@ return {
         theme = 'moonfly', -- Match active colorscheme
         section_separators = { left = '', right = '' },
         component_separators = { left = '│', right = '│' },
-        disabled_filetypes = { 'snacks_dashboard' },
+        disabled_filetypes = { 'snacks_dashboard', 'neo-tree' },
         always_divide_middle = false,
         globalstatus = true,
       },
