@@ -33,6 +33,8 @@ eval "$(oh-my-posh init zsh --config $HOME/.config/ohmyposh/zen.toml)"
 set -o vi
 
 export PATH=$PATH:$HOME/.local/scripts
+# lazygit: use the stowed config on every OS (macOS default is ~/Library/Application Support)
+export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml"
 
 HISTSIZE=32768
 HISTFILE="$HOME/.zsh_history"
