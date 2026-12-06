@@ -120,16 +120,6 @@ cap() {
 alias today='nvim "$(_daily_note)"'
 alias brain='cd ~/personal/notes && nvim .'
 
-# ── taskwarrior (only where installed) ────────────────
-if command -v task &>/dev/null; then
-    alias t='task'
-    alias tl='task list'
-    alias tn='task next'
-    alias tad='task add'
-    alias td='task done'
-    command -v taskwarrior-tui &>/dev/null && alias tui='taskwarrior-tui'
-fi
-
 # Generated for envman. Do not edit.
 [ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"
 export PATH="$HOME/.local/bin:$PATH"
