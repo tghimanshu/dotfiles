@@ -32,26 +32,20 @@ gaps.outer.bottom = 8
 gaps.outer.top = 8
 gaps.outer.right = 8
 
-# Home for each app: 1 terminal, 2 browser, 3 notes, 4 editor
+# Home for each app: 1 terminal, 5 notes, 6 editor.
+# Chrome has no rule: 2/3/4 are for Chrome windows (work/studies, other-work profile, tp);
+# send each one there with alt-shift-<n>. New Chrome windows open where you are.
 [[on-window-detected]]
 if.app-id = 'com.mitchellh.ghostty'
 run = 'move-node-to-workspace 1'
 
 [[on-window-detected]]
-if.app-id = 'com.google.Chrome'
-run = 'move-node-to-workspace 2'
-
-[[on-window-detected]]
-if.app-id = 'com.apple.Safari'
-run = 'move-node-to-workspace 2'
-
-[[on-window-detected]]
 if.app-id = 'md.obsidian'
-run = 'move-node-to-workspace 3'
+run = 'move-node-to-workspace 5'
 
 [[on-window-detected]]
 if.app-id = 'com.microsoft.VSCode'
-run = 'move-node-to-workspace 4'
+run = 'move-node-to-workspace 6'
 
 # Small utility windows float instead of taking over the screen
 [[on-window-detected]]
