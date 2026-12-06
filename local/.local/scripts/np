@@ -1,14 +1,28 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-# Get the commandline argument
+# New project: clone a GitHub repo into ~/personal and jump into a tmux session for it.
 
-if [ -z "$1" ]; then
-    echo "Usage: np <project-name>"
-    exit 1
+RED='\e[1;31m'
+NC='\e[0m'
+
+if [[ -z "$1" || "$1" == "--help" || "$1" == "-h" ]]; then
+    echo "Usage: $(basename "$0") <repo | owner/repo>"
+    echo "Clones into ~/personal/<repo> and opens a tmux session there."
+    exit 0
 fi
 
-# Temp Change Directory to ~/personal
-cd ~/personal
-gh repo clone $1
-cd $1
-tmux new-session -d -s $1
+name=$(basename "$1" .git)
+dir="$HOME/personal/$name"
+session=$(echo "$name" | tr ".,: " "____")
+
+if [[ ! -d "$dir" ]]; then
+    gh repo clone "$1" "$dir" || { printf "%bClone failed%b\n" "$RED" "$NC"; exit 1; }
+fi
+
+tmux has-session -t="$session" 2>/dev/null || tmux new-session -ds "$session" -c "$dir"
+
+if [[ -z "$TMUX" ]]; then
+    tmux attach-session -t "$session"
+else
+    tmux switch-client -t "$session"
+fi

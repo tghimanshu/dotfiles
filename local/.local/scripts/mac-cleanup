@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+
+# Safe disk cleanup for macOS: only caches and rebuildable build artifacts.
+# Never touches models, Downloads, Trash or personal files (those are only reported).
+
+# Colors
+BOLD='\e[1;37m'
+RED='\e[1;31m'
+GREEN='\e[1;32m'
+BLUE='\e[1;34m'
+YELLOW='\e[1;33m'
+NC='\e[0m' # No Color
+
+DRY_RUN=false
+
+if [[ "$1" == "--help" || "$1" == "-h" ]]; then
+    echo "Usage: $0 [OPTIONS]"
+    echo "Options:"
+    echo " -n, --dry-run  Show what would be cleaned without deleting anything."
+    echo " -h, --help     Display this help message."
+    exit 0
+fi
+
+if [[ "$1" == "--dry-run" || "$1" == "-n" ]]; then
+    DRY_RUN=true
+fi
+
+free_gb() { df -g /System/Volumes/Data | awk 'NR==2{print $4}'; }
+size()    { [[ -e "$1" ]] && du -sh "$1" 2>/dev/null | cut -f1 | tr -d ' ' || echo "0"; }
+have()    { command -v "$1" >/dev/null 2>&1; }
+step()    { printf "\n%b==> %s%b %b%s%b\n" "$BLUE" "$1" "$NC" "$YELLOW" "${2:+($2)}" "$NC"; }
+run() {
+    if $DRY_RUN; then
+        printf "  %b[dry-run]%b %s\n" "$YELLOW" "$NC" "$*"
+    else
+        eval "$@" 2>&1 | tail -2 | sed 's/^/  /'
+    fi
+}
+
+BEFORE=$(free_gb)
+printf "%bmac-cleanup%b %s\n" "$BOLD" "$NC" "$($DRY_RUN && echo '(dry run)')"
+printf "Free before: %b%s GB%b\n" "$BOLD" "$BEFORE" "$NC"
+
+step "uv cache" "$(size ~/.cache/uv)";                     have uv      && run "uv cache clean"
+step "npm cache" "$(size ~/.npm/_cacache)";                have npm     && run "npm cache clean --force"
+step "pip cache" "$(size ~/Library/Caches/pip)";           have python3 && run "python3 -m pip cache purge"
+step "Homebrew cache" "$(size ~/Library/Caches/Homebrew)"; have brew    && run "brew cleanup -s --prune=7"
+step "Go build cache" "$(size ~/Library/Caches/go-build)"; have go      && run "go clean -cache"
+
+step "Xcode DerivedData" "$(size ~/Library/Developer/Xcode/DerivedData)"
+run "rm -rf ~/Library/Developer/Xcode/DerivedData/*"
+
+# Re-created automatically the next time a device is plugged in
+step "Xcode iOS DeviceSupport (>30 days old)" "$(size ~/Library/Developer/Xcode/'iOS DeviceSupport')"
+run "find ~/Library/Developer/Xcode/'iOS DeviceSupport' -mindepth 1 -maxdepth 1 -mtime +30 -exec rm -rf {} +"
+
+step "Unavailable simulators"
+have xcrun && run "xcrun simctl delete unavailable"
+
+step "Docker"
+if have docker && docker info >/dev/null 2>&1; then
+    run "docker container prune -f"
+    run "docker image prune -a -f --filter until=168h"  # unused images older than 7 days
+    run "docker builder prune -f --filter until=168h"
+else
+    printf "  %bDocker not running, skipped%b\n" "$YELLOW" "$NC"
+fi
+
+AFTER=$(free_gb)
+printf "\nFree after: %b%s GB%b  (freed %b~%s GB%b)\n" "$BOLD" "$AFTER" "$NC" "$GREEN" "$((AFTER - BEFORE))" "$NC"
+
+# Report only: large things worth reviewing by hand
+printf "\n%bWorth a manual look (not deleted):%b\n" "$BOLD" "$NC"
+for p in ~/.cache/huggingface ~/.ollama/models ~/"Library/Application Support/audacity/openvino-models" ~/.Trash ~/Downloads ~/Documents/03-study; do
+    [[ -e "$p" ]] && printf "  %b%6s%b  %s\n" "$RED" "$(size "$p")" "$NC" "$p"
+done

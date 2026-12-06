@@ -1,27 +1,87 @@
 #!/usr/bin/env bash
 
-selected=$(find ~/personal -maxdepth 1 -mindepth 1 -type d | fzf)
-if [[ -z "$selected" ]]; then
+# Fuzzy-pick a project in ~/personal and open/switch to its tmux session.
+# Sorted by most recently used; ● marks projects with a running session.
+
+ROOT="$HOME/personal"
+NESTED=("playground")   # folders whose sub-folders are also listed as projects
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/tmux-sessionizer"
+HISTORY="$STATE_DIR/history"
+
+if [[ "$1" == "--help" || "$1" == "-h" ]]; then
+    echo "Usage: $(basename "$0") [path]"
+    echo "  no args  fzf-pick a project from ~/personal (and ${NESTED[*]}/*)"
+    echo "  path     open/switch to a session for that folder directly"
     exit 0
 fi
-selected_name=$(basename $selected | tr ".,: " "____")
 
-switch_to() {
-    if [[ -z "$TMUX" ]]; then
-        tmux attach-session -t $selected_name
-    else
-        tmux switch-client -t $selected_name
-    fi
+session_name() { basename "$1" | tr ".,: " "____"; }
 
-    # NOTE: Ctrl + V (puts u into control signal mode) and Ctrl + M (puts the enter signal)
-    # So the final one should be ctrl+v ctrl+m
-    # tmux send-keys -t $selected_name "ready-tmux"
-    #     tmux send-keys -t $selected_name "welcome to fem"
+# Seconds since epoch, BSD (macOS) or GNU (Linux) stat
+mtime() { stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || echo 0; }
+
+list_projects() {
+    find "$ROOT" -mindepth 1 -maxdepth 1 -type d -not -name '.*'
+    for n in "${NESTED[@]}"; do
+        [[ -d "$ROOT/$n" ]] && find "$ROOT/$n" -mindepth 1 -maxdepth 1 -type d -not -name '.*'
+    done
 }
 
-if tmux has-session -t="$selected_name"; then
-    switch_to
+# Last-used score: newest of (picked in sessionizer, git activity, folder change)
+last_used() {
+    local dir=$1 best t
+    best=$(mtime "$dir")
+    [[ -e "$dir/.git/index" ]] && { t=$(mtime "$dir/.git/index"); (( t > best )) && best=$t; }
+    t=$(awk -F'\t' -v d="$dir" '$2 == d { t = $1 } END { print t + 0 }' "$HISTORY" 2>/dev/null)
+    (( ${t:-0} > best )) && best=$t
+    echo "$best"
+}
+
+pick() {
+    local running dir name mark
+    running=" $(tmux list-sessions -F '#{session_name}' 2>/dev/null | tr '\n' ' ') "
+
+    list_projects | while read -r dir; do
+        name=$(session_name "$dir")
+        if [[ "$running" == *" $name "* ]]; then mark=$'\e[1;32m●\e[0m'; else mark=" "; fi
+        printf "%s\t%s\t%s\n" "$(last_used "$dir")" "$mark" "${dir#"$ROOT"/}"
+    done | sort -rn | cut -f2- |
+        fzf --ansi --reverse --delimiter=$'\t' --nth=2 \
+            --prompt="project> " \
+            --preview "d=$ROOT/{2}
+                if git -C \"\$d\" rev-parse --git-dir >/dev/null 2>&1; then
+                    git -C \"\$d\" log -1 --color=always --format='%C(yellow)%cr%Creset  %s' 2>/dev/null
+                    git -C \"\$d\" status -sb --color=always | head -15
+                    echo
+                fi
+                ls -A \"\$d\" | head -40" \
+            --preview-window=right:50% |
+        cut -f2
+}
+
+if [[ -n "$1" ]]; then
+    selected=$(cd "$1" 2>/dev/null && pwd) || { echo "Not a directory: $1"; exit 1; }
 else
-    tmux new-session -ds $selected_name -c $selected
-    switch_to
+    rel=$(pick)
+    [[ -z "$rel" ]] && exit 0
+    selected="$ROOT/$rel"
+fi
+
+selected_name=$(session_name "$selected")
+
+# Remember the pick (keep the last 500)
+mkdir -p "$STATE_DIR"
+printf "%s\t%s\n" "$(date +%s)" "$selected" >>"$HISTORY"
+tail -500 "$HISTORY" >"$HISTORY.tmp" && mv "$HISTORY.tmp" "$HISTORY"
+
+if ! tmux has-session -t="$selected_name" 2>/dev/null; then
+    tmux new-session -ds "$selected_name" -c "$selected"
+    # To auto-run a bootstrap in new sessions:
+    # tmux send-keys -t "$selected_name" "ready-tmux" C-m
+fi
+
+if [[ -z "$TMUX" ]]; then
+    tmux attach-session -t "$selected_name"
+else
+    tmux switch-client -t "$selected_name"
 fi

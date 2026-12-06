@@ -1,7 +1,15 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-if [ -f $HOME/.local/scripts/.env ]; then
-    source $HOME/.local/scripts/.env
+# Launch Claude Code through agentrouter.org using AGENT_ROUTER_API_KEY from ~/.local/scripts/.env
+
+if [[ "$1" == "--help" || "$1" == "-h" ]]; then
+    echo "Usage: $(basename "$0")"
+    echo "Starts 'claude' routed via agentrouter.org (needs AGENT_ROUTER_API_KEY in ~/.local/scripts/.env)."
+    exit 0
+fi
+
+if [[ -f "$HOME/.local/scripts/.env" ]]; then
+    source "$HOME/.local/scripts/.env"
 
     echo "Please logout and login to agentrouter.org to get additional credits!"
     # sleep 5

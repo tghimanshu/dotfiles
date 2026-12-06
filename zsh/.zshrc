@@ -58,16 +58,21 @@ bindkey -s '^f' 'tmux-sessionizer^M'
 # alias wtf='wtfutil'
 
 source ~/.local/share/zsh/rc
-export PATH=$PATH:/home/himanshu/.local/scripts
 
-# Env Variables
-export CHROME_EXECUTABLE=/bin/google-chrome-stable
-export ANDROID_HOME=/home/himanshu/Android/Sdk
-export PATH=$PATH:$ANDROID_HOME/platform-tools
-export PATH=$PATH:$ANDROID_HOME/tools
-export PATH=$PATH:$ANDROID_HOME/tools/bin
-export PATH=$PATH:$ANDROID_HOME/emulator
-export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
+# Env Variables (OS-specific)
+if [[ "$OSTYPE" == linux* ]]; then
+    export CHROME_EXECUTABLE=/bin/google-chrome-stable
+    export ANDROID_HOME=$HOME/Android/Sdk
+else
+    export ANDROID_HOME=$HOME/Library/Android/sdk
+fi
+if [[ -d "$ANDROID_HOME" ]]; then
+    export PATH=$PATH:$ANDROID_HOME/platform-tools
+    export PATH=$PATH:$ANDROID_HOME/tools
+    export PATH=$PATH:$ANDROID_HOME/tools/bin
+    export PATH=$PATH:$ANDROID_HOME/emulator
+    export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
+fi
 
 # ── capture ──────────────────────────────────────────
 cap() { echo "- $(date '+%Y-%m-%d %H:%M') $*" >>~/personal/notes/inbox.md && echo "→ inbox"; }

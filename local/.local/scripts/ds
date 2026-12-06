@@ -1,23 +1,24 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-# This script is used to sync the daily notes from the local directory to github
+# Daily sync: commit everything in the current repo as "Sync: <date>" and push.
 
-# check if the git status has any changes or not
+GREEN='\e[1;32m'
+YELLOW='\e[1;33m'
+NC='\e[0m'
+
+if [[ "$1" == "--help" || "$1" == "-h" ]]; then
+    echo "Usage: $(basename "$0")"
+    echo "Commits all changes in the current git repo as 'Sync: <date>' and pushes."
+    exit 0
+fi
+
 has_changes=$(git status --porcelain)
 
-# executed_from_path=$(pwd)
-# echo "Executed from path: $executed_from_path"
-# if [[ executed_from_path != *notes ]]; then
-#     echo "Please run this script from the correct directory: $HOME/personal/notes"
-#     exit 1
-# fi
-
-if [ -n "$has_changes" ]; then
-    echo "There are changes in the local directory. Syncing to GitHub..."
+if [[ -n "$has_changes" ]]; then
+    printf "%bChanges found, syncing to GitHub...%b\n" "$YELLOW" "$NC"
     git add .
-    current_date=$(date +"%d %B, %Y")
-    git commit -m "Sync: $current_date"
-    git push
+    git commit -m "Sync: $(date +"%d %B, %Y")"
+    git push && printf "%bSynced.%b\n" "$GREEN" "$NC"
 else
-    echo "No changes detected. Nothing to sync."
+    printf "%bNo changes detected. Nothing to sync.%b\n" "$GREEN" "$NC"
 fi

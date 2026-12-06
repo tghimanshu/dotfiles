@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 
-if [[ +x ./.ready-tmux ]]; then
-  ./.ready-tmux
-elif [[ +x ~/.ready-tmux ]]; then
-  ~/.ready-tmux
+# Run a per-project tmux bootstrap: ./.ready-tmux if present, else ~/.ready-tmux.
+
+if [[ "$1" == "--help" || "$1" == "-h" ]]; then
+    echo "Usage: $(basename "$0")"
+    echo "Runs ./.ready-tmux (project) or ~/.ready-tmux (fallback) if executable."
+    exit 0
 fi
 
+if [[ -x ./.ready-tmux ]]; then
+    ./.ready-tmux
+elif [[ -x ~/.ready-tmux ]]; then
+    ~/.ready-tmux
+fi

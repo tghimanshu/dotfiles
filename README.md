@@ -1,3 +1,23 @@
+# dotfiles
+
+Managed with GNU Stow: each top-level folder is a package (`stow zsh`, `stow local`, ...).
+
+## Scripts (`local/.local/scripts`, on `$PATH`)
+
+All support `-h` / `--help`.
+
+| Script | What it does |
+|---|---|
+| `tmux-sessionizer` | fzf-pick a folder in `~/personal` and open/switch to its tmux session (`Ctrl-f` in zsh, `prefix f` in tmux) |
+| `np <repo>` | Clone a GitHub repo into `~/personal` and jump into a tmux session for it |
+| `ready-tmux` | Run `./.ready-tmux` (or `~/.ready-tmux`) to bootstrap a session |
+| `sharingan [-a]` | Git status overview of every repo in `~/personal` |
+| `ds` | Commit everything as `Sync: <date>` and push (daily notes sync) |
+| `mac-cleanup [-n]` | Clear dev caches (uv, npm, pip, brew, Go, Xcode, Docker); `-n` for a dry run |
+| `ar-claude` | Run Claude Code via agentrouter.org (key in `~/.local/scripts/.env`, gitignored) |
+
+---
+
 # kickstart.nvim
 
 ## Introduction
