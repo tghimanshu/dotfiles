@@ -1,0 +1,13 @@
+# Visual Polish
+background-opacity = 0.85
+background-blur-radius = 16
+window-decoration = false
+theme = Catppuccin Mocha
+
+# Typography
+font-family = JetBrainsMono Nerd Font
+font-size = 22
+
+# Padding
+# window-padding-x = 6
+# window-padding-y = 6
