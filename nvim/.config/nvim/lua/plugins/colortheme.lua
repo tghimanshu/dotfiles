@@ -16,6 +16,15 @@ return {
         vim.cmd.colorscheme 'moonfly'
       end, { noremap = true, silent = true, desc = '[T]oggle [B]ackground transparency' })
 
+      -- Readability: brighter comments (default #949494 was dim), but a blue-grey tint +
+      -- italics keep them clearly distinct from code (#bdbdbd). Re-applied on every reload.
+      vim.api.nvim_create_autocmd('ColorScheme', {
+        pattern = 'moonfly',
+        callback = function()
+          vim.api.nvim_set_hl(0, 'Comment', { fg = '#9fb4cc', italic = true })
+        end,
+      })
+
       vim.cmd.colorscheme 'moonfly'
     end,
   },
