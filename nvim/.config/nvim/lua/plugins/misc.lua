@@ -118,6 +118,39 @@ return {
     opts = {},
   },
 
+  -- ── Hardtime — break bad motion habits (hint mode: suggests, never blocks) ──
+  {
+    'm4xshen/hardtime.nvim',
+    event = 'VeryLazy',
+    dependencies = { 'MunifTanjim/nui.nvim' },
+    keys = {
+      { '<leader>tH', '<cmd>Hardtime toggle<cr>', desc = '[T]oggle [H]ardtime' },
+    },
+    opts = {
+      restriction_mode = 'hint', -- show a hint after repeated jjjj instead of blocking
+      max_count = 4, -- allow up to 4 repeats of h/j/k/l/+/- before hinting
+      disable_mouse = false, -- you use the mouse (mouse = 'a')
+      -- arrow keys resize splits in this config — don't disable them
+      disabled_keys = {
+        ['<Up>'] = false,
+        ['<Down>'] = false,
+        ['<Left>'] = false,
+        ['<Right>'] = false,
+      },
+      disabled_filetypes = {
+        'snacks_dashboard',
+        'neo-tree',
+        'yazi',
+        'TelescopePrompt',
+        'trouble',
+        'harpoon',
+        'undotree',
+        'leetcode.nvim',
+        'markdown', -- prose: j/k moves by screen line here
+      },
+    },
+  },
+
   -- ── Sticky context: current function/class pinned at the top ────────
   {
     'nvim-treesitter/nvim-treesitter-context',

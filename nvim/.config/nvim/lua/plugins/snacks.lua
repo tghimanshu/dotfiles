@@ -33,6 +33,7 @@ local icons = {
   leaf = glyph(0xf06c),
   cog = glyph(0xf013),
   exit = glyph(0xf08b),
+  hideout = glyph(0xf07c),
 }
 
 local function random(list)
@@ -49,8 +50,8 @@ local function button(key, icon, label, action, hl)
     key = key,
     action = action,
     text = {
-      { icon .. '  ', hl = hl, width = 3 },
-      { label, hl = hl, width = 41 },
+      { icon .. '  ', hl = hl, width = 4 },
+      { label, hl = hl, width = 45 },
       { key, hl = 'NarutoGold', width = 2, align = 'right' },
     },
   }
@@ -124,6 +125,11 @@ local function dashboard_sections()
       button('n', icons.quill, 'New scroll', ':Obsidian new', 'NarutoChidori'),
       button('s', icons.search, 'Search the archives', ':Obsidian search', 'NarutoChidori'),
     },
+
+    -- Recent projects (git roots of recently opened files). Picking one cd's into it
+    -- and opens the file finder. Keys are numbered 1-5.
+    heading(icons.hideout, 'Hideouts', 'NarutoGold'),
+    { section = 'projects', limit = 5, padding = 1 },
 
     heading(icons.fire, 'Village', 'NarutoLeaf'),
     {

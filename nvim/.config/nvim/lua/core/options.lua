@@ -67,3 +67,13 @@ vim.g.loaded_netrwPlugin = 1
 -- end)
 
 vim.opt.conceallevel = 2
+
+-- Native folding (treesitter-based, no plugin)
+--   za toggle · zc/zo close/open · zM close all · zR open all · zj/zk next/prev fold
+vim.o.foldmethod = 'expr'
+vim.o.foldexpr = 'v:lua.vim.treesitter.foldexpr()' -- LSP folding overrides this per-buffer (lsp.lua)
+vim.o.foldtext = '' -- show the folded line with its normal syntax highlighting
+vim.o.foldlevel = 99 -- start with everything open
+vim.o.foldlevelstart = 99
+vim.o.foldcolumn = '0'
+vim.opt.fillchars:append { fold = ' ', foldopen = '\u{f47c}', foldclose = '\u{f460}', foldsep = ' ' }

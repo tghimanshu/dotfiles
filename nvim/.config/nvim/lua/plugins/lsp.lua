@@ -82,6 +82,15 @@ return {
           end
           -- Signature help: handled by blink.cmp (auto-shows; <C-k> toggles)
 
+          -- Folding: use the server's folding ranges when available (better than treesitter
+          -- for e.g. import blocks / regions); treesitter foldexpr stays the fallback.
+          if supports 'textDocument/foldingRange' then
+            local win = vim.api.nvim_get_current_win()
+            if vim.api.nvim_win_get_buf(win) == event.buf then
+              vim.wo[win][0].foldexpr = 'v:lua.vim.lsp.foldexpr()'
+            end
+          end
+
           -- Reference highlighting on cursor hold
           if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
             local hl_group = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
