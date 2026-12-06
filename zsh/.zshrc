@@ -84,22 +84,38 @@ if [[ -d "$ANDROID_HOME" ]]; then
 fi
 
 # ── capture ──────────────────────────────────────────
-# Inbox lives in the Obsidian vault; `cap` adds a checkbox above "## Flow".
-NOTES_INBOX="$HOME/personal/notes/00-Inbox/00-Inbox.md"
+# `cap <thought>` drops a line into today's daily note under "Anything else",
+# so it's waiting there when you write the note at night. `today` opens it.
+# Before 4am counts as the previous day (late-night notes).
+NOTES_DIR="$HOME/personal/notes"
+_daily_note() {
+    local day
+    day=$(date -v-4H +%Y-%m-%d 2>/dev/null || date -d '4 hours ago' +%Y-%m-%d)
+    local note="$NOTES_DIR/10-daily/$day.md" tpl="$NOTES_DIR/90-templates/daily.md"
+    if [[ ! -f "$note" && -f "$tpl" ]]; then
+        sed "s/{{date}}/$day/g" "$tpl" >"$note"
+    fi
+    print -r -- "$note"
+}
 cap() {
     [[ $# -eq 0 ]] && { echo "usage: cap <thought>"; return 1; }
-    [[ -f "$NOTES_INBOX" ]] || { echo "inbox not found: $NOTES_INBOX"; return 1; }
-    local item="- [ ] $* ($(date '+%Y-%m-%d %H:%M'))" tmp
+    local note tmp item="- $* ($(date +%H:%M))"
+    note=$(_daily_note)
+    [[ -f "$note" ]] || { echo "no daily note or template in $NOTES_DIR"; return 1; }
     tmp=$(mktemp) || return 1
+    # insert after the last non-blank line of the "Anything else" section
     awk -v item="$item" '
-        /^## Flow/ && !done { print item; if (blank) print ""; blank = 0; done = 1; print; next }
-        { if (blank) print ""; blank = 0 }
-        /^$/ { blank = 1; next }
-        { print }
-        END { if (blank) print ""; if (!done) print item }
-    ' "$NOTES_INBOX" >"$tmp" && cat "$tmp" >"$NOTES_INBOX" && rm -f "$tmp" && echo "→ inbox"
+        { line[NR] = $0 }
+        END {
+            for (i = 1; i <= NR; i++) if (line[i] ~ /^## .*Anything else/) { s = i; break }
+            if (!s) { for (i = 1; i <= NR; i++) print line[i]; print ""; print "## Anything else"; print ""; print item; exit }
+            e = NR + 1; for (i = s + 1; i <= NR; i++) if (line[i] ~ /^## /) { e = i; break }
+            last = s; for (i = s + 1; i < e; i++) if (line[i] !~ /^[[:space:]]*$/) last = i
+            for (i = 1; i <= NR; i++) { print line[i]; if (i == last) { if (last == s) print ""; print item } }
+        }
+    ' "$note" >"$tmp" && cat "$tmp" >"$note" && rm -f "$tmp" && echo "→ ${note:t}"
 }
-alias inbox='nvim "$NOTES_INBOX"'
+alias today='nvim "$(_daily_note)"'
 alias brain='cd ~/personal/notes && nvim .'
 
 # ── taskwarrior (only where installed) ────────────────

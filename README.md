@@ -20,8 +20,8 @@ All support `-h` / `--help`.
 
 | Command | What it does |
 |---|---|
-| `cap <thought>` | Append `- [ ] <thought> (timestamp)` to the vault inbox (`notes/00-Inbox/00-Inbox.md`) |
-| `inbox` / `brain` | Open the inbox / the notes vault in nvim |
+| `cap <thought>` | Add `- <thought> (HH:MM)` under *Anything else* in today's daily note (`notes/10-daily/`), creating it from the template if needed. Before 4am counts as yesterday |
+| `today` / `brain` | Open today's daily note / the notes vault in nvim |
 | `ta` | Attach to tmux (or start a `Work` session) |
 | `nvm` | Lazy-loaded; the default node is on `PATH` without it |
 
