@@ -57,7 +57,7 @@ pick() {
             --preview "d=$ROOT/{2}
                 if git -C \"\$d\" rev-parse --git-dir >/dev/null 2>&1; then
                     git -C \"\$d\" log -1 --color=always --format='%C(yellow)%cr%Creset  %s' 2>/dev/null
-                    git -C \"\$d\" status -sb --color=always | head -15
+                    git -c color.status=always -C \"\$d\" status -sb | head -15
                     echo
                 fi
                 ls -A \"\$d\" | head -40" \
