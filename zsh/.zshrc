@@ -52,7 +52,16 @@ bindkey '^[[A' history-search-backward
 bindkey '^[[B' history-search-forward
 
 eval "$(fzf --zsh)"
-bindkey -s '^f' 'tmux-sessionizer^M'
+# Ctrl-f: tmux-sessionizer from both vi insert and normal mode.
+# push-input stashes any half-typed command and restores it afterwards.
+_tmux_sessionizer_widget() {
+    zle push-input
+    BUFFER="tmux-sessionizer"
+    zle accept-line
+}
+zle -N _tmux_sessionizer_widget
+bindkey -M viins '^f' _tmux_sessionizer_widget
+bindkey -M vicmd '^f' _tmux_sessionizer_widget
 
 # source $HOME/.config/taskwarrior/taskrc_aliases.sh
 # alias wtf='wtfutil'
