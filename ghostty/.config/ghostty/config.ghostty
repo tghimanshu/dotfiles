@@ -11,3 +11,12 @@ font-size = 22
 # Padding
 # window-padding-x = 6
 # window-padding-y = 6
+
+# Quick terminal: ctrl+` drops a terminal down from the top, from any app
+# (global keybinds need Ghostty allowed in System Settings > Privacy > Accessibility)
+keybind = global:ctrl+grave_accent=toggle_quick_terminal
+quick-terminal-position = top
+quick-terminal-size = 60%
+quick-terminal-screen = mouse
+quick-terminal-animation-duration = 0
+quick-terminal-autohide = true
