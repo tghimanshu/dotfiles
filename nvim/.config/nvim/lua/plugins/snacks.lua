@@ -1,10 +1,10 @@
--- snacks.lua — dashboard + indent guides + lazygit, in one plugin
+-- snacks.lua — dashboard + indent guides + lazygit + zen mode, in one plugin
 -- (replaces alpha-nvim, indent-blankline.nvim and lazygit.nvim)
 --
 -- Flicker-proofing: snacks previously "blinked" the editor. That comes from its
 -- animated modules (scroll, animate, dim, indent animation, words). Here:
 --   • vim.g.snacks_animate = false  → every snacks animation off globally
---   • only dashboard / indent / lazygit are enabled; scroll, dim, words,
+--   • only dashboard / indent / lazygit / zen are enabled; scroll, dim, words,
 --     notifier, statuscolumn etc. stay OFF (snacks modules are opt-in)
 
 -- ─── Konoha-flavoured dashboard (port of the old alpha.lua) ─────────────────
@@ -172,8 +172,21 @@ return {
       animate = { enabled = false },
     },
     lazygit = { enabled = true },
+    -- zen: one centred buffer, everything else hidden. No dimming (keeps all text at full contrast)
+    zen = {
+      enabled = true,
+      toggles = { dim = false, git_signs = false, diagnostics = false },
+      win = { width = 100, backdrop = { transparent = false } },
+    },
   },
   keys = {
+    {
+      '<leader>z',
+      function()
+        Snacks.zen()
+      end,
+      desc = 'Zen mode (toggle)',
+    },
     {
       '<leader>gg',
       function()
