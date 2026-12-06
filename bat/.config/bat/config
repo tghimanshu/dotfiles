@@ -1,0 +1,4 @@
+# bat: cat with syntax colours (also used by delta for diffs)
+# "ansi" = use the terminal's own palette, so colours match Ghostty
+--theme="ansi"
+--style="numbers,changes,header"

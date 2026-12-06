@@ -4,6 +4,7 @@
 
 [core]
 	editor     = nvim
+	pager      = delta         # readable diffs (git-delta)
 	autocrlf   = input        # keep LF on commit, don't touch on checkout
 	whitespace = fix           # fix trailing whitespace on commit
 
@@ -19,6 +20,15 @@
 
 [merge]
 	conflictstyle = diff3      # show base + ours + theirs in conflict markers
+
+[interactive]
+	diffFilter = delta --color-only
+
+[delta]
+	navigate     = true        # n / N jump between files in a diff
+	line-numbers = true
+	syntax-theme = ansi        # terminal palette, same as bat
+	dark         = true
 
 [diff]
 	algorithm  = histogram     # better diff for code (fewer confusing hunks)
