@@ -60,6 +60,7 @@ require('lazy').setup({
   require 'plugins.lualine',
   require 'plugins.misc',
   require 'plugins.neotree',
+  require 'plugins.noice',
   require 'plugins.markdown',
   require 'plugins.lint',
   require 'plugins.obsidian',
