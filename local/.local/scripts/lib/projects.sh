@@ -9,5 +9,5 @@ list_projects() {
     for n in "${PROJECTS_NESTED[@]}"; do
         [[ -d "$PROJECTS_ROOT/$n" ]] && nested+=("$PROJECTS_ROOT/$n")
     done
-    find "$PROJECTS_ROOT" "${nested[@]}" -mindepth 1 -maxdepth 1 -type d -not -name '.*'
+    find "$PROJECTS_ROOT" "${nested[@]}" -mindepth 1 -maxdepth 1 -type d -not -name '.*' -not -name 'archive'
 }
