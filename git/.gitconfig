@@ -11,7 +11,7 @@
 	defaultBranch = main
 
 [pull]
-	rebase = true             # merge-based pull (explicit rebase with git pull --rebase)
+	rebase = true             # pull rebases local commits on top of upstream (no merge commits)
 
 [push]
 	default      = current     # push to same-name remote branch automatically
