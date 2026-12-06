@@ -54,6 +54,7 @@ require('lazy').setup({
   require 'plugins.copilot',
   require 'plugins.debugger',
   require 'plugins.gitsigns',
+  require 'plugins.grug-far',
   require 'plugins.harpoon',
   require 'plugins.lsp',
   require 'plugins.lualine',
