@@ -1,6 +1,6 @@
 # dotfiles
 
-Managed with GNU Stow: each top-level folder is a package (`stow zsh`, `stow local`, ...).
+Managed with GNU Stow: each top-level folder is a package (`stow zsh`, `stow local`, ...). `.stowrc` targets `$HOME`, so run stow from this folder.
 
 ## Scripts (`local/.local/scripts`, on `$PATH`)
 
