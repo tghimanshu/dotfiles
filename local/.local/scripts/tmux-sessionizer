@@ -3,14 +3,15 @@
 # Fuzzy-pick a project in ~/personal and open/switch to its tmux session.
 # Sorted by most recently used; ● marks projects with a running session.
 
-ROOT="$HOME/personal"
-NESTED=("playground")   # folders whose sub-folders are also listed as projects
+# Project list (root + nested folders) is shared with sharingan
+source "$(dirname "${BASH_SOURCE[0]}")/lib/projects.sh"
+ROOT="$PROJECTS_ROOT"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/tmux-sessionizer"
 HISTORY="$STATE_DIR/history"
 
 if [[ "$1" == "--help" || "$1" == "-h" ]]; then
     echo "Usage: $(basename "$0") [path]"
-    echo "  no args  fzf-pick a project from ~/personal (and ${NESTED[*]}/*)"
+    echo "  no args  fzf-pick a project from ~/personal (and ${PROJECTS_NESTED[*]}/*)"
     echo "  path     open/switch to a session for that folder directly"
     exit 0
 fi
@@ -23,12 +24,6 @@ if stat --version >/dev/null 2>&1; then
 else
     stat_all() { xargs -0 stat -f $'M\t%m\t%N' 2>/dev/null; }
 fi
-
-list_projects() {
-    local nested=()
-    for n in "${NESTED[@]}"; do [[ -d "$ROOT/$n" ]] && nested+=("$ROOT/$n"); done
-    find "$ROOT" "${nested[@]}" -mindepth 1 -maxdepth 1 -type d -not -name '.*'
-}
 
 # One pass, a handful of processes total (no per-project forks).
 # Score = newest of: picked in sessionizer, git activity (.git/index), folder change.

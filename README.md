@@ -11,7 +11,7 @@ All support `-h` / `--help`.
 | `tmux-sessionizer` | fzf-pick a folder in `~/personal` and open/switch to its tmux session (`Ctrl-f` in zsh, `prefix f` in tmux) |
 | `np <repo>` | Clone a GitHub repo into `~/personal` and jump into a tmux session for it |
 | `ready-tmux` | Run `./.ready-tmux` (or `~/.ready-tmux`) to bootstrap a session |
-| `sharingan [-a]` | Git status overview of every repo in `~/personal` |
+| `sharingan [-a] [-f] [-i]` | Git health of every project: modified/untracked, ↑unpushed, ↓behind, stashes, no remote, not-in-git. `-f` fetch first, `-i` pick one & jump to its session. Exit 1 if anything needs attention |
 | `ds` | Commit everything as `Sync: <date>` and push (daily notes sync) |
 | `mac-cleanup [-n]` | Clear dev caches (uv, npm, pip, brew, Go, Xcode, Docker); `-n` for a dry run |
 | `ar-claude` | Run Claude Code via agentrouter.org (key in `~/.local/scripts/.env`, gitignored) |

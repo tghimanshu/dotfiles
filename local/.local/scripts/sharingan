@@ -1,61 +1,144 @@
 #!/usr/bin/env bash
 
-# Colors
-BOLD='\e[1;37m'
-RED='\e[1;31m'
-GREEN='\e[1;32m'
-BLUE='\e[1;34m'
-YELLOW='\e[1;33m'
-NC='\e[0m' # No Color
-# Update 3x(m) to 4x(m) to change from text color to background color
+# Git health check for every project in ~/personal (same list as tmux-sessionizer).
+# Exit code: 0 = everything clean and pushed, 1 = something needs attention.
 
-# %b tells printf to interpret "backslash escapes." This is often necessary to make sure the colors actually render correctly inside the variable.
-# Loop through all the fiels in the ~/personal folder
-PROJECTS=$(find $HOME/personal/ -maxdepth 1 -mindepth 1 -type d)
+SELF="${BASH_SOURCE[0]}"
+source "$(dirname "$SELF")/lib/projects.sh"
+
+# Real escape characters (not '\e' strings) so colors survive the parallel workers
+BOLD=$'\e[1;37m'
+RED=$'\e[1;31m'
+GREEN=$'\e[1;32m'
+BLUE=$'\e[1;34m'
+YELLOW=$'\e[1;33m'
+NC=$'\e[0m'
+
 SHOW_ALL=false
+FETCH=false
+INTERACTIVE=false
 
-if [[ "$1" == "--help" || "$1" == "-h" ]]; then
-    echo "Usage: $0 [OPTIONS]"
+usage() {
+    echo "Usage: $(basename "$SELF") [OPTIONS]"
     echo "Options:"
-    echo " -a, --all     Show all repositories, including those that are up to date."
-    echo " -h, --help    Display this help message."
+    echo " -a, --all          Also show repositories that are clean and pushed."
+    echo " -f, --fetch        Fetch remotes first so ahead/behind counts are current."
+    echo " -i, --interactive  Pick a repo that needs attention and jump to its tmux session."
+    echo " -h, --help         Display this help message."
+    echo "Exit code is 1 if any repo needs attention, 0 otherwise."
+}
+
+# Worker: check one directory and print
+#   <needs-attention 0|1> TAB <name> TAB <branch> TAB <colored status>
+check_repo() {
+    local dir=$1 name=${1#"$PROJECTS_ROOT"/}
+
+    if [[ ! -e "$dir/.git" ]]; then
+        # Sub-folders inside a repo (e.g. playground/x) are covered by that repo
+        git -C "$dir" rev-parse --git-dir >/dev/null 2>&1 && return
+        if [[ -z "$(ls -A "$dir")" ]]; then
+            printf "1\t%s\t-\t%s\n" "$name" "${YELLOW}empty folder${NC}"
+        else
+            printf "1\t%s\t-\t%s\n" "$name" "${RED}not in git (no backup)${NC}"
+        fi
+        return
+    fi
+
+    local remotes
+    remotes=$(git -C "$dir" remote)
+    if $FETCH && [[ -n "$remotes" ]]; then
+        GIT_TERMINAL_PROMPT=0 git -C "$dir" fetch -q 2>/dev/null
+    fi
+
+    local line branch="?" upstream="" ahead=0 behind=0 changed=0 untracked=0 initial=false
+    while IFS= read -r line; do
+        case "$line" in
+            "# branch.oid (initial)") initial=true ;;
+            "# branch.head "*) branch=${line#"# branch.head "} ;;
+            "# branch.upstream "*) upstream=${line#"# branch.upstream "} ;;
+            "# branch.ab "*)
+                read -r _ _ ahead behind <<<"$line"
+                ahead=${ahead#+}
+                behind=${behind#-}
+                ;;
+            "? "*) untracked=$((untracked + 1)) ;;
+            "#"*) ;;
+            *) changed=$((changed + 1)) ;;
+        esac
+    done < <(git -C "$dir" status --porcelain=v2 --branch 2>/dev/null)
+
+    local stashes parts=() status
+    stashes=$(git -C "$dir" stash list 2>/dev/null | wc -l | tr -d ' ')
+
+    $initial && parts+=("${RED}no commits${NC}")
+    ((changed > 0)) && parts+=("${RED}${changed} modified${NC}")
+    ((untracked > 0)) && parts+=("${RED}${untracked} untracked${NC}")
+    ((ahead > 0)) && parts+=("${YELLOW}↑${ahead} unpushed${NC}")
+    ((behind > 0)) && parts+=("${BLUE}↓${behind} behind${NC}")
+    ((stashes > 0)) && parts+=("${YELLOW}${stashes} stash${NC}")
+    if [[ -z "$upstream" ]]; then
+        if [[ -z "$remotes" ]]; then parts+=("${RED}no remote${NC}"); else parts+=("${RED}no upstream${NC}"); fi
+    fi
+
+    if ((${#parts[@]} == 0)); then
+        printf "0\t%s\t%s\t%s\n" "$name" "$branch" "${GREEN}✓ clean${NC}"
+    else
+        status=$(printf "%s · " "${parts[@]}")
+        printf "1\t%s\t%s\t%s\n" "$name" "$branch" "${status% · }"
+    fi
+}
+
+# Internal entry point for the parallel workers
+if [[ "$1" == "--_check" ]]; then
+    FETCH=$2
+    check_repo "$3"
     exit 0
 fi
 
-if [[ "$1" == "--all" || "$1" == "-a" ]]; then
-    SHOW_ALL=true
+for arg in "$@"; do
+    case "$arg" in
+        -a | --all) SHOW_ALL=true ;;
+        -f | --fetch) FETCH=true ;;
+        -i | --interactive) INTERACTIVE=true ;;
+        -h | --help) usage; exit 0 ;;
+        *) echo "Unknown option: $arg"; usage; exit 2 ;;
+    esac
+done
+
+# Check all projects in parallel, then sort by name
+results=$(list_projects | tr '\n' '\0' |
+    xargs -0 -n1 -P8 "$SELF" --_check "$FETCH" |
+    sort -t $'\t' -k2,2f)
+
+rule="------------------------------------------------------------------------"
+echo "$rule"
+printf "| %s%-28s%s | %s%-16s%s | %sSTATUS%s\n" "$BOLD" "REPOSITORY" "$NC" "$BOLD" "BRANCH" "$NC" "$BOLD" "$NC"
+echo "$rule"
+
+total=0
+attention=0
+while IFS=$'\t' read -r flag name branch status; do
+    [[ -z "$name" ]] && continue
+    total=$((total + 1))
+    [[ "$flag" == 1 ]] && attention=$((attention + 1))
+    [[ "$flag" == 0 && "$SHOW_ALL" == false ]] && continue
+    printf "| %-28.28s | %-16.16s | %s\n" "$name" "$branch" "$status"
+done <<<"$results"
+
+echo "$rule"
+if ((attention == 0)); then
+    printf "%sAll %d projects clean and pushed.%s\n" "$GREEN" "$total" "$NC"
+else
+    printf "%s%d of %d projects need attention.%s%s\n" "$YELLOW" "$attention" "$total" "$NC" \
+        "$($FETCH || echo " (run with -f to fetch remotes first)")"
 fi
 
-# TODO: Add an option show non git folder list too
+if $INTERACTIVE && ((attention > 0)); then
+    pick=$(awk -F'\t' '$1 == 1 { printf "%s\t%s\n", $2, $4 }' <<<"$results" |
+        fzf --ansi --reverse --delimiter=$'\t' --prompt="fix> " \
+            --preview "git -c color.status=always -C $PROJECTS_ROOT/{1} status -sb 2>/dev/null || ls -A $PROJECTS_ROOT/{1}" |
+        cut -f1)
+    [[ -n "$pick" ]] && exec "$(dirname "$SELF")/tmux-sessionizer" "$PROJECTS_ROOT/$pick"
+fi
 
-# Header
-echo "-----------------------------------------------------------------"
-printf "| $BOLD%-25s$NC | $BOLD%-15s$NC | $BOLD%-15s$NC |\n" "REPOSITORY" "BRANCH" "STATUS"
-echo "-----------------------------------------------------------------"
-
-for project in $PROJECTS; do
-    pushd $project >/dev/null
-    if [[ project == "gdrive" ]]; then
-        continue
-    fi
-    if [[ -d .git ]]; then
-        branch=$(git rev-parse --abbrev-ref HEAD)
-        status=$(git status --short)
-        local=$(git rev-parse HEAD 2>/dev/null)
-        remote=$(git rev-parse @{u} 2>/dev/null)
-        # use -z to check for it being Zero Lenght and -n for Non Zero Length
-        if [[ -n $status ]]; then
-            printf "| %-25s | %-15s | $RED%-15s$NC |\n" "$(basename $project)" "$branch" "Modified"
-        elif [[ -z $remote ]]; then
-            printf "| %-25s | %-15s | $RED%-15s$NC |\n" "$(basename $project)" "$branch" "No Remote"
-        elif [[ $local = $remote ]]; then
-            if [[ $SHOW_ALL == true ]]; then
-                printf "| %-25s | %-15s | $GREEN%-15s$NC |\n" "$(basename $project)" "$branch" "Pushed"
-            fi
-        else
-            printf "| %-25s | %-15s | $YELLOW%-15s$NC |\n" "$(basename $project)" "$branch" "UnPushed"
-        fi
-    fi
-    popd >/dev/null
-done
-echo "-----------------------------------------------------------------"
+((attention == 0))
