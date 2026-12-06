@@ -3,15 +3,13 @@
 # Docs: https://caddyserver.com/docs/caddyfile
 #
 # Architecture:
-#   - AdGuard Home resolves *.hub.home → <LAN IP> (this machine)
+#   - *.hub.home → <LAN IP> via /etc/hosts (install-hub-hosts.sh) or your DNS (e.g. Pi-hole)
 #   - Caddy listens on port 80, routes by hostname to each backend
 #   - Caddy runs on the host network and proxies to stable localhost ports
 #   - HTTP only on LAN (no HTTPS needed for internal services)
 #
 # Services:
-#   hub.home          → startpage               (host: port 4000, python http.server)
 #   webui.hub.home    → Open WebUI / LLM chat   (host: port 3000)
-#   adguard.hub.home  → AdGuard Home web UI     (host: port 3100)
 #   ollama.hub.home   → Ollama API              (host: port 11434)
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -24,22 +22,10 @@
     admin localhost:2019
 }
 
-# ── Startpage ─────────────────────────────────────────────────────────────────
-# Served by python3 http.server on the host (not a container)
-http://hub.home {
-    reverse_proxy 127.0.0.1:4000
-}
-
 # ── Open WebUI (LLM chat interface) ──────────────────────────────────────────
 # Open WebUI runs on the host network and listens on port 3000
 http://webui.hub.home {
     reverse_proxy 127.0.0.1:3000
-}
-
-# ── AdGuard Home web UI ───────────────────────────────────────────────────────
-# AdGuard Home should publish its web UI on host port 3100.
-http://adguard.hub.home {
-    reverse_proxy 127.0.0.1:3100
 }
 
 # ── Ollama API ────────────────────────────────────────────────────────────────

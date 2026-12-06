@@ -4,7 +4,7 @@
 
 Taskwarrior is a **free, offline-first, terminal-native task manager**.
 No cloud. No subscription. No slow app to open.
-You type `task add` and it's done. It lives in your terminal, integrates with wtf dashboard, syncs to your phone via Inthe.AM, and stores everything as plain files you own forever.
+You type `task add` and it's done. It lives in your terminal, syncs to your phone via Inthe.AM, and stores everything as plain files you own forever.
 
 Think of it as: **Notion's task list, but instant, keyboard-driven, and yours.**
 
@@ -144,13 +144,6 @@ See `taskrc_aliases.sh` in this folder — copy those lines into your shell conf
    taskd.ca=~/.task/inthe.am.ca.pem
    ```
 4. Run `task sync` — your tasks now appear in the Inthe.AM web interface on iPhone browser
-
----
-
-## wtf Dashboard Integration
-
-The `wtf/config.yml` includes a `taskwarrior` module.
-It auto-shows your pending tasks directly in the terminal dashboard — no extra setup needed once `task` is installed.
 
 ---
 
