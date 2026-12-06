@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Print " <branch>  " for the git repo at $1 (tmux status bar); nothing outside a repo.
+# Used as: #(tmux-git-branch '#{pane_current_path}')
+
+if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+    echo "Usage: $(basename "$0") <dir>   # prints the git branch of <dir> for the tmux status bar"
+    exit 0
+fi
+
+cd "${1:-.}" 2>/dev/null || exit 0
+branch=$(git branch --show-current 2>/dev/null) || exit 0
+[[ -z "$branch" ]] && branch=$(git rev-parse --short HEAD 2>/dev/null) # detached HEAD
+[[ -n "$branch" ]] && printf ' %s  ' "$branch"

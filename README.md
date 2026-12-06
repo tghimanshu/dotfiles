@@ -13,6 +13,7 @@ All support `-h` / `--help`.
 | `ready-tmux` | Run `./.ready-tmux` (or `~/.ready-tmux`) to bootstrap a session |
 | `sharingan [-a] [-f] [-i]` | Git health of every project: modified/untracked, ↑unpushed, ↓behind, stashes, no remote, not-in-git. `-f` fetch first, `-i` pick one & jump to its session. Exit 1 if anything needs attention |
 | `ds` | Commit everything as `Sync: <date>` and push (daily notes sync) |
+| `tmux-git-branch <dir>` | Prints the git branch for the tmux status bar |
 | `mac-cleanup [-n]` | Clear dev caches (uv, npm, pip, brew, Go, Xcode, Docker); `-n` for a dry run |
 | `ar-claude` | Run Claude Code via agentrouter.org (key in `~/.local/scripts/.env`, gitignored) |
 
