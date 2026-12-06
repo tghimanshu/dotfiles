@@ -17,35 +17,41 @@ fi
 
 session_name() { basename "$1" | tr ".,: " "____"; }
 
-# Seconds since epoch, BSD (macOS) or GNU (Linux) stat
-mtime() { stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || echo 0; }
+# Batch stat: prints "M<TAB>mtime<TAB>path" for each existing path (BSD or GNU stat)
+if stat --version >/dev/null 2>&1; then
+    stat_all() { xargs -0 stat -c $'M\t%Y\t%n' 2>/dev/null; }
+else
+    stat_all() { xargs -0 stat -f $'M\t%m\t%N' 2>/dev/null; }
+fi
 
 list_projects() {
-    find "$ROOT" -mindepth 1 -maxdepth 1 -type d -not -name '.*'
-    for n in "${NESTED[@]}"; do
-        [[ -d "$ROOT/$n" ]] && find "$ROOT/$n" -mindepth 1 -maxdepth 1 -type d -not -name '.*'
-    done
+    local nested=()
+    for n in "${NESTED[@]}"; do [[ -d "$ROOT/$n" ]] && nested+=("$ROOT/$n"); done
+    find "$ROOT" "${nested[@]}" -mindepth 1 -maxdepth 1 -type d -not -name '.*'
 }
 
-# Last-used score: newest of (picked in sessionizer, git activity, folder change)
-last_used() {
-    local dir=$1 best t
-    best=$(mtime "$dir")
-    [[ -e "$dir/.git/index" ]] && { t=$(mtime "$dir/.git/index"); (( t > best )) && best=$t; }
-    t=$(awk -F'\t' -v d="$dir" '$2 == d { t = $1 } END { print t + 0 }' "$HISTORY" 2>/dev/null)
-    (( ${t:-0} > best )) && best=$t
-    echo "$best"
-}
-
+# One pass, a handful of processes total (no per-project forks).
+# Score = newest of: picked in sessionizer, git activity (.git/index), folder change.
 pick() {
-    local running dir name mark
-    running=" $(tmux list-sessions -F '#{session_name}' 2>/dev/null | tr '\n' ' ') "
-
-    list_projects | while read -r dir; do
-        name=$(session_name "$dir")
-        if [[ "$running" == *" $name "* ]]; then mark=$'\e[1;32m●\e[0m'; else mark=" "; fi
-        printf "%s\t%s\t%s\n" "$(last_used "$dir")" "$mark" "${dir#"$ROOT"/}"
-    done | sort -rn | cut -f2- |
+    {
+        tmux list-sessions -F $'S\t#{session_name}' 2>/dev/null
+        [[ -f "$HISTORY" ]] && sed $'s/^/H\t/' "$HISTORY"
+        list_projects | awk '{ printf "%s%c%s/.git/index%c", $0, 0, $0, 0 }' | stat_all
+    } | awk -F'\t' -v root="$ROOT/" '
+        $1 == "S" { run[$2] = 1; next }
+        $1 == "H" { if ($2 > t[$3]) t[$3] = $2; next }
+        $1 == "M" {
+            p = $3
+            if (sub(/\/\.git\/index$/, "", p) == 0) dirs[p] = 1
+            if ($2 > t[p]) t[p] = $2
+        }
+        END {
+            for (d in dirs) {
+                n = d; sub(/.*\//, "", n); gsub(/[.,: ]/, "_", n)
+                mark = (n in run) ? "\033[1;32m●\033[0m" : " "
+                printf "%d\t%s\t%s\n", t[d], mark, substr(d, length(root) + 1)
+            }
+        }' | sort -rn | cut -f2- |
         fzf --ansi --reverse --delimiter=$'\t' --nth=2 \
             --prompt="project> " \
             --preview "d=$ROOT/{2}
