@@ -33,7 +33,7 @@ run() {
     if $DRY_RUN; then
         printf "  %b[dry-run]%b %s\n" "$YELLOW" "$NC" "$*"
     else
-        eval "$@" 2>&1 | tail -2 | sed 's/^/  /'
+        eval "$*" 2>&1 | tail -2 | sed 's/^/  /'
     fi
 }
 

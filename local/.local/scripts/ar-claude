@@ -9,11 +9,12 @@ if [[ "$1" == "--help" || "$1" == "-h" ]]; then
 fi
 
 if [[ -f "$HOME/.local/scripts/.env" ]]; then
+    # shellcheck source=/dev/null  # local secrets, not in the repo
     source "$HOME/.local/scripts/.env"
 
     echo "Please logout and login to agentrouter.org to get additional credits!"
     # sleep 5
-    read -t 5 -n 1 -s
+    read -r -t 5 -n 1 -s
 
     # macOS / Linux
     export ANTHROPIC_AUTH_TOKEN=$AGENT_ROUTER_API_KEY

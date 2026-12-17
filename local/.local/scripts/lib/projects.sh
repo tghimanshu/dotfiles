@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared project list for tmux-sessionizer and sharingan (sourced, not executed).
 
 PROJECTS_ROOT="$HOME/personal"

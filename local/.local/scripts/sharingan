@@ -4,6 +4,7 @@
 # Exit code: 0 = everything clean and pushed, 1 = something needs attention.
 
 SELF="${BASH_SOURCE[0]}"
+# shellcheck source=lib/projects.sh
 source "$(dirname "$SELF")/lib/projects.sh"
 
 # Real escape characters (not '\e' strings) so colors survive the parallel workers
