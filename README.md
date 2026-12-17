@@ -2,6 +2,17 @@
 
 Managed with GNU Stow: each top-level folder is a package (`stow zsh`, `stow local`, ...). `.stowrc` targets `$HOME`, so run stow from this folder.
 
+## Packages
+
+| Package | What | OS |
+|---|---|---|
+| `zsh`, `local` | Shell config and scripts | both |
+| `git`, `lazygit`, `bat` | Git, lazygit, bat | both |
+| `tmux`, `nvim`, `ghostty` | Terminal setup | both |
+| `ohmyposh` | Prompt | both |
+| `caddy`, `homepage` | Home-server config | both |
+| `hypr`, `waybar`, `themes` | Omarchy (Hyprland, Waybar, SAO theme) | Linux |
+
 ## Scripts (`local/.local/scripts`, on `$PATH`)
 
 All support `-h` / `--help`.
