@@ -80,9 +80,13 @@ tail -500 "$HISTORY" >"$HISTORY.tmp" && mv "$HISTORY.tmp" "$HISTORY"
 # its saved session (that was the "jumps to playground" bug). Boot with a
 # placeholder session "0" (resurrect kills it), wait for the restore, then go on.
 if ! tmux has-session 2>/dev/null && [[ -e "$HOME/.local/share/tmux/resurrect/last" ]]; then
+    # Poll a file the post-restore hook touches, never `tmux ...`: continuum
+    # skips the restore if it sees an extra tmux process at startup.
+    mkdir -p "$STATE_DIR"
+    rm -f "$STATE_DIR/restore-done"
     tmux new-session -ds 0
     for _ in {1..50}; do # up to 10s
-        [[ "$(tmux show -gqv @restore-done)" == 1 ]] && break
+        [[ -e "$STATE_DIR/restore-done" ]] && break
         sleep 0.2
     done
     [[ "$selected_name" != 0 ]] && tmux kill-session -t=0 2>/dev/null
