@@ -76,22 +76,6 @@ mkdir -p "$STATE_DIR"
 printf "%s\t%s\n" "$(date +%s)" "$selected" >>"$HISTORY"
 tail -500 "$HISTORY" >"$HISTORY.tmp" && mv "$HISTORY.tmp" "$HISTORY"
 
-# Fresh server: continuum auto-restores ~1s after start, then switch-client's to
-# its saved session (that was the "jumps to playground" bug). Boot with a
-# placeholder session "0" (resurrect kills it), wait for the restore, then go on.
-if ! tmux has-session 2>/dev/null && [[ -e "$HOME/.local/share/tmux/resurrect/last" ]]; then
-    # Poll a file the post-restore hook touches, never `tmux ...`: continuum
-    # skips the restore if it sees an extra tmux process at startup.
-    mkdir -p "$STATE_DIR"
-    rm -f "$STATE_DIR/restore-done"
-    tmux new-session -ds 0
-    for _ in {1..50}; do # up to 10s
-        [[ -e "$STATE_DIR/restore-done" ]] && break
-        sleep 0.2
-    done
-    [[ "$selected_name" != 0 ]] && tmux kill-session -t=0 2>/dev/null
-fi
-
 if ! tmux has-session -t="$selected_name" 2>/dev/null; then
     tmux new-session -ds "$selected_name" -c "$selected"
     # To auto-run a bootstrap in new sessions:
